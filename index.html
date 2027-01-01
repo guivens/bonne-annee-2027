@@ -182,7 +182,6 @@ function etincelle(s,dt){const e=depasse(P(s,0,.6)),dx=-U*.34,dy=U*1.45,X0=CX+U*
 const Q=[[-.46,-.5],[-.25,-.88],[.17,-.95],[.47,-.62],[.36,-.2],[.03,.08],[0,.42],[0,.86]];
 function avenir(s){Q.forEach(([a,b],i)=>{const t0=.3+i*.24,X=CX+a*U,Y=CY+b*U,k=P(s,t0,t0+.35);if(!k)return;
     if(i&&i<7){const[c0,d0]=Q[i-1],l=doux(P(s,t0-.1,t0+.2));y.strokeStyle='#fff1dc88';y.lineWidth=1.4;y.beginPath();y.moveTo(CX+c0*U,CY+d0*U);y.lineTo(CX+(c0+(a-c0)*l)*U,CY+(d0+(b-d0)*l)*U);y.stroke()}
-    unefois('q'+i,()=>{if(!calme)tinte([69,72,74,76,79,81,84,88][i],.1)});
     const z=depasse(k,3),fl=1-P(s,t0,t0+.7);halo(X,Y,U*(.2+.3*fl)*z,.8,'200,190,255');point(X,Y,(i===7?6.5:4.5)*z)})}
 // une ville qui se construit
 function projets(s){const n=8,L=Math.min(W*.94,700),l=L/n,hh=[.5,.78,.6,1,.7,.9,.55,.74],ordre=[3,1,5,0,7,4,2,6];
@@ -200,7 +199,7 @@ function banque(s){const a=Math.min(W*.125,H*.06,62),e=a*.24,N=[6,11,8],base=SOL
   for(let j=0;j<11;j++)for(let c0=0;c0<3;c0++){if(j>=N[c0])continue;const t0=.25+n++*.095,k=P(s,t0,t0+.38);if(!k)continue;
     const Yf=base-j*e,Yy=Yf-(1-k*k)*Math.max(20,Yf-H*.42);y.globalAlpha=Math.min(1,k*5);if(k===1)unefois('m'+n,()=>{if(!calme)tinte(88+(n*5)%12,.035)});piece(CX+(c0-1)*a*2.25+(alea(n)-.5)*a*.14,Yy,a)}
   y.globalAlpha=1;const k=P(s,.5,.9);if(k){const fini=s>3.1;y.globalAlpha=k;y.font=`${a*(1.5+(fini?ressort(s-3.1)*.35:0))}px Titre`;y.textAlign='center';y.fillStyle=fini?'#ffc46b':'#fff1dc';
-    const v=Math.floor(s*18);for(let i=0;i<3;i++)y.fillText(fini?'?':Math.floor(alea(v*3+i)*10),CX+(i-1)*a*1.05,base-11*e-a*1.25);if(fini)unefois('z',()=>{if(!calme)tinte(65,.16)})}}
+    const v=Math.floor(s*18);for(let i=0;i<3;i++)y.fillText(fini?'?':Math.floor(alea(v*3+i)*10),CX+(i-1)*a*1.05,base-11*e-a*1.25);}}
 // le cœur en feu d'artifice
 function decouverte(s){const n=Math.floor(s/3.4);unefois('h'+n,()=>{if(!calme||!n)coeur()})}
 // deux coupes qui trinquent
