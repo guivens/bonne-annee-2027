@@ -42,9 +42,6 @@ button:focus-visible{outline:3px solid #fff1dc;outline-offset:4px}
 .mot{display:inline-block;white-space:nowrap}
 #s3{justify-content:flex-start;padding-top:53vh;padding-bottom:0}
 #s3 p.grand{font-size:clamp(32px,min(9.6vw,8.5vh),78px)}
-#s3 .sig{font-size:clamp(17px,2.4vh,24px);margin-top:1.6vh;opacity:0}
-#s3.on .sig{animation:voir .6s 1.6s forwards}
-@keyframes voir{to{opacity:1}}
 .sort{transition:opacity .35s,transform .35s cubic-bezier(.6,0,1,.6);opacity:0;transform:translateY(-5vh)}
 #bas{position:fixed;left:0;right:0;bottom:max(3.2vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:1.4vh;opacity:0;visibility:hidden;transition:opacity .6s;pointer-events:none}
 #bas.on{opacity:1;visibility:visible}
@@ -55,8 +52,8 @@ button:focus-visible{outline:3px solid #fff1dc;outline-offset:4px}
 <div id="ciel"></div><div id="eau"></div><canvas id="c" aria-hidden="true"></canvas>
 <section class="scene on" id="s0"><h1 id="pour">Pour toi</h1><button id="ouvrir">Ouvrir</button></section>
 <section class="scene" id="s1" aria-label="2027"><div id="an" aria-hidden="true"><span><i>2</i></span><span><i style="--d:.07s">0</i></span><span><i style="--d:.14s">2</i></span><span class="fin" id="dernier"><i id="six">6</i><i id="sept">7</i></span></div></section>
-<section class="scene" id="s2"><h2 data-l>Bonne année</h2><p class="grand" data-l id="qui">mon amour</p></section>
-<section class="scene" id="s3"><p class="grand" data-l>2027, je la veux avec toi.</p><p class="sig">Guivens</p></section>
+<section class="scene" id="s2"><h2 data-l>Bonne année</h2><p class="grand" data-l id="qui">à toi</p></section>
+<section class="scene" id="s3"><p class="grand" data-l>Que 2027 te fasse sourire.</p></section>
 <div id="bas"><span>Touche le ciel</span><button id="revoir">Revoir</button></div>
 <script>
 const $=s=>document.getElementById(s), calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
