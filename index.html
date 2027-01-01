@@ -135,7 +135,7 @@ const ETAPES=[
   {t:"ou même à combien s’élèveront nos comptes en banque 😁",d:banque,sol:1},
   {t:"Mais ce que je sais, c’est que tu as été ma plus belle découverte de cette fin d’année 🤍",d:decouverte},
   {t:"À nous !",d:toast,court:1}];
-const FIN="Je te souhaite une bonne et abondante année 2027 😊 !";
+const FIN="Je te souhaite une bonne et abondante année 2027, Manmie 😊 !";
 function ecrire(el,t,cl){const q=document.createElement('p');if(cl)q.className=cl;q.setAttribute('aria-label',t);
   t.replace(/ ([!?😁🤍😊])/gu,'\u00a0$1').split(' ').forEach((m,n)=>{if(n)q.append(' ');const a=document.createElement('span'),i=document.createElement('i');a.className='m';i.textContent=m;i.style.setProperty('--d',.15+n*.07+'s');a.append(i);q.append(a)});el.replaceChildren(q)}
 // ---- ciel
