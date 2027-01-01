@@ -49,10 +49,8 @@ button:focus-visible{outline:3px solid #fff1dc;outline-offset:4px}
 #barres{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;max-width:620px;margin:auto;display:flex;gap:5px;opacity:0;transition:opacity .4s}
 #barres.on{opacity:1}
 #barres b{flex:1;height:3px;border-radius:3px;background:#fff1dc40;overflow:hidden}
-#barres b::after{content:"";display:block;height:100%;background:#fff1dc;border-radius:3px;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s}
-#barres b.ok::after{transform:none}
-#suite,#bas{position:fixed;left:0;right:0;bottom:max(4vh,env(safe-area-inset-bottom));text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
-#suite{text-shadow:0 0 8px #1c0612,0 0 8px #1c0612}#suite.on{opacity:1}
+#barres b::after{content:"";display:block;height:100%;background:#fff1dc;border-radius:3px;transform:scaleX(var(--p,0));transform-origin:0 50%}
+#bas{position:fixed;left:0;right:0;bottom:max(4vh,env(safe-area-inset-bottom));text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
 #bas{display:flex;flex-direction:column;align-items:center;gap:1.4vh;visibility:hidden;bottom:max(3.2vh,env(safe-area-inset-bottom))}
 #bas.on{opacity:1;visibility:visible}
 #bas button{min-height:46px;font-size:16px;padding:0 26px}
@@ -66,7 +64,6 @@ button:focus-visible{outline:3px solid #fff1dc;outline-offset:4px}
 <section class="scene" id="s1" aria-label="2027"><div id="an" aria-hidden="true"><span><i>2</i></span><span><i style="--d:.07s">0</i></span><span><i style="--d:.14s">2</i></span><span class="fin" id="dernier"><i id="six">6</i><i id="sept">7</i></span></div></section>
 <section class="scene" id="fin"></section>
 <div id="barres" aria-hidden="true"></div>
-<div id="suite">Touche pour continuer</div>
 <div id="bas"><span>Touche le ciel</span><button id="revoir">Revoir</button></div>
 <script>
 const $=s=>document.getElementById(s), calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,7 +135,7 @@ function eclat(X,Y,taille,pal,coeur){
 }
 function fusee(X,Y,t,pal,coeur){fus.push({X,y0:H*.82,Y,a:0,t,pal,coeur,px:X,py:H*.82});siffle()}
 let av=performance.now(),fondu=0;
-function image(m){requestAnimationFrame(image);const dt=Math.min(.04,(m-av)/1000);av=m;fond(m,dt);
+function image(m){requestAnimationFrame(image);const dt=Math.min(.04,(m-av)/1000);av=m;avance(m);fond(m,dt);
   g.setTransform(R,0,0,R,0,0);fondu+=dt;if(fondu>.03){g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.fillStyle=`rgba(0,0,0,${1-Math.exp(-fondu*7)})`;g.fillRect(0,0,W,H);fondu=0}
   g.globalCompositeOperation='source-over';g.lineCap='round';
   flash=flash.filter(o=>(o.v-=dt*3.2)>0);
@@ -222,14 +219,15 @@ function toast(s){const k=P(s,.15,.95),e=k*k,rec=s>.95?Math.abs(ressort(s-.95,1.
 let A,M;const pistes={},brut={};
 for(const k of['parcours','final'])brut[k]=fetch(k+'.mp3').then(q=>q.arrayBuffer()).catch(()=>null);
 const charge=k=>pistes[k]=pistes[k]||brut[k].then(q=>new Promise((ok,no)=>A.decodeAudioData(q,ok,no))).catch(()=>null);
+try{A=new(window.AudioContext||webkitAudioContext)();charge('parcours');charge('final')}catch(e){}
 function son(){try{A=A||new(window.AudioContext||webkitAudioContext)();A.resume();charge('parcours');charge('final');if(M){const o=M;o.gain.setTargetAtTime(0,A.currentTime,.25);setTimeout(()=>o.disconnect(),1800)}M=A.createGain();M.gain.value=.95;M.connect(A.destination)}catch(e){A=null}}
 document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():A.resume()});
 function note(fq,t,d,v,doux){for(const[k,a]of doux?[[1,1]]:[[1,1],[2,.28],[4.01,.1]]){const o=A.createOscillator(),q=A.createGain();o.type=doux?'triangle':'sine';o.frequency.value=fq*k;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v*a,t+(doux?.12:.008));q.gain.exponentialRampToValueAtTime(.0001,t+d/(doux?1:Math.sqrt(k)));o.connect(q).connect(M);o.start(t);o.stop(t+d+.05)}}
 function tinte(n,v){if(A&&M)note(440*2**((n-69)/12),A.currentTime,1.3,v)}
 const BOUCLE=64*60/72; // 16 mesures à 72 BPM ; la fin résonne par-dessus le début suivant
-let boucle;async function ambiance(){if(!A)return;const G=M,b=await charge('parcours');if(!b||M!==G)return;let z=A.currentTime+.05;
+let boucle;async function ambiance(){if(!A)return;const G=M,b=await charge('parcours');if(!b||M!==G)return;let z=A.currentTime+.05;const debutSon=z;
   const mes=()=>{while(z<A.currentTime+4){const q=A.createBufferSource();q.buffer=b;q.connect(G);q.start(z);z+=BOUCLE}};
-  mes();clearInterval(boucle);boucle=setInterval(()=>M===G?mes():clearInterval(boucle),1000)}
+  mes();clearInterval(boucle);boucle=setInterval(()=>M===G?mes():clearInterval(boucle),1000);return debutSon}
 async function musique(){if(!A)return;const G=M,t0=A.currentTime,b=await charge('final');if(!b||M!==G)return;const q=A.createBufferSource();q.buffer=b;q.connect(G);
   const ret=A.currentTime-t0;q.start(0,ret>.06?ret:0);q.onended=()=>{if(M===G)ambiance()}}
 let br;function bruit(t,d,f0,f1,v){if(!A||!M)return;if(!br){br=A.createBuffer(1,A.sampleRate,A.sampleRate);const a=br.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
@@ -237,15 +235,20 @@ let br;function bruit(t,d,f0,f1,v){if(!A||!M)return;if(!br){br=A.createBuffer(1,
 function boum(k){if(A)bruit(A.currentTime,.9,700,60,Math.min(.34,.14+k*.4))}
 function siffle(){if(A)bruit(A.currentTime,.5,900,2600,.025)}
 // ---- déroulé
-let mn=[],rep,etape=-1,depuis=0;const a=(t,fn)=>mn.push(setTimeout(fn,t*1000));
+let mn=[],rep,etape=-1;const a=(t,fn)=>mn.push(setTimeout(fn,t*1000));
 const voir=id=>{for(const k of['s0','parcours','s1','fin']){const q=$(k);q.classList.remove('sort');q.classList.toggle('on',k===id)}};
 const coeur=()=>fusee(W/2,H*.29,Math.min(W*.37,H*.19),RO,true);
-$('barres').innerHTML='<b></b>'.repeat(ETAPES.length+1);
-function aller(n){mn.forEach(clearTimeout);mn=[];clearInterval(rep);etape=n;depuis=performance.now();faits={};dessin=null;p.forEach(o=>o.d*=3);fus=[];
-  $('suite').classList.remove('on');$('bas').classList.remove('on');[...$('barres').children].forEach((b,i)=>b.classList.toggle('ok',i<=n));$('barres').classList.toggle('on',n<ETAPES.length);
+$('barres').innerHTML='<b></b>'.repeat(ETAPES.length);
+function aller(n){mn.forEach(clearTimeout);mn=[];clearInterval(rep);etape=n;faits={};dessin=null;p.forEach(o=>o.d*=3);fus=[];
+  $('bas').classList.remove('on');$('barres').classList.toggle('on',n<ETAPES.length);
   if(n>=ETAPES.length)return annee();
-  const E=ETAPES[n],q=$('parcours');q.classList.toggle('sol',!!E.sol);ecrire(q,E.t,E.court?'court':'');voir('parcours');debut=performance.now();dessin=E.d;palette(n,E.sol?.19:E.court?.6:.64,n===2?1:.25);coeurBat=E.d===decouverte?.55:E.d===rencontre||E.d===toast?.22:.1;
-  a(E.court?1.8:3.2,()=>$('suite').classList.add('on'))}
+  const E=ETAPES[n],q=$('parcours');q.classList.toggle('sol',!!E.sol);ecrire(q,E.t,E.court?'court':'');voir('parcours');debut=performance.now();dessin=E.d;palette(n,E.sol?.19:E.court?.6:.64,n===2?1:.25);coeurBat=E.d===decouverte?.55:E.d===rencontre||E.d===toast?.22:.1;}
+// chaque phrase dure 2 mesures (6,67 s) : on suit l'horloge de la musique, ou celle de la page si le son manque
+const DUREE=2*4*60/72;let depart=0,z0=null;
+function avance(m){if(etape<0||etape>=ETAPES.length)return;
+  const s=z0!==null&&A&&A.state==='running'?A.currentTime-z0:(m-depart)/1000;if(z0!==null&&A)depart=m-s*1000;
+  [...$('barres').children].forEach((b,i)=>b.style.setProperty('--p',Math.min(1,Math.max(0,s/DUREE-i))));
+  if(s>=(etape+1)*DUREE)aller(etape+1)}
 // 2026 devient 2027, calé sur la musique (le thème entre à 3,33 s)
 function annee(){son();musique();
   if(calme){final();return}
@@ -257,13 +260,9 @@ function final(){ecrire($('fin'),FIN);voir('fin');palette('fin',.36);coeurBat=.3
   if(!calme){a(.9,()=>fusee(W*.2,H*.14,S*.26,VI));a(1.9,()=>fusee(W*.8,H*.13,S*.28,RO));a(2.9,()=>fusee(W*.5,H*.1,S*.24,OR));rep=setInterval(()=>{if(!document.hidden)feu()},2600)}
   a(3.5,()=>$('bas').classList.add('on'))}
 const hasard=()=>T[Math.random()*4|0];
-const debuter=e=>{e.stopPropagation();son();ambiance();aller(0)};
+const debuter=e=>{e.stopPropagation();son();z0=null;depart=performance.now();ambiance().then(z=>{if(z&&etape===0)z0=z});aller(0)};
 $('ouvrir').onclick=$('revoir').onclick=debuter;
-function avancer(sens){if(etape<0||etape>=ETAPES.length||performance.now()-depuis<700)return;aller(Math.max(0,etape+sens))}
-addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'||etape<0)return;
-  if(etape<ETAPES.length)avancer(e.clientX<W*.22?-1:1);
-  else if(fus.length<6)fusee(e.clientX,Math.min(e.clientY,H*.7),S*(.2+Math.random()*.12),hasard())});
-addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&etape<0)return;if(['ArrowRight',' ','Enter'].includes(e.key))avancer(1);if(e.key==='ArrowLeft')avancer(-1)});
+addEventListener('pointerdown',e=>{if(e.target.tagName!=='BUTTON'&&etape>=ETAPES.length&&fus.length<6)fusee(e.clientX,Math.min(e.clientY,H*.7),S*(.2+Math.random()*.12),hasard())});
 </script>
 </body>
 </html>
